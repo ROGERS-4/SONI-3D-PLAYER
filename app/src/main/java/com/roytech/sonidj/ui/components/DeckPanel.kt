@@ -7,11 +7,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.FastRewind
+import androidx.compose.material.icons.filled.Loop
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,10 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roytech.sonidj.ui.theme.AccentBlue
-import com.roytech.sonidj.ui.theme.AccentPrimary
 import com.roytech.sonidj.ui.theme.AccentSecondary
-import com.roytech.sonidj.ui.theme.Panel
-import com.roytech.sonidj.ui.theme.PanelElevated
+import com.roytech.sonidj.ui.theme.HardwareGreen
+import com.roytech.sonidj.ui.theme.HardwareOrange
+import com.roytech.sonidj.ui.theme.MetalDark
+import com.roytech.sonidj.ui.theme.MetalLight
+import com.roytech.sonidj.ui.theme.MetalMid
 import com.roytech.sonidj.ui.theme.TextPrimary
 import com.roytech.sonidj.ui.theme.TextSecondary
 
@@ -38,116 +48,155 @@ import com.roytech.sonidj.ui.theme.TextSecondary
 fun DeckPanel(
     deckLabel: String,
     accent: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    seed: Float = 1f
 ) {
     var playing by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(6.dp))
             .background(
-                Brush.verticalGradient(listOf(PanelElevated, Panel))
+                Brush.verticalGradient(listOf(Color(0xFF1B1F2A), Color(0xFF101219)))
             )
-            .border(1.dp, accent.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
-            .padding(10.dp)
+            .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+            .padding(6.dp)
     ) {
-        // Header
+        // Header: deck label + BPM + track
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = deckLabel,
+                deckLabel,
                 color = accent,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontWeight = FontWeight.Black,
+                fontSize = 13.sp,
                 letterSpacing = 2.sp
             )
             Row {
+                Text("BPM ", color = TextSecondary, fontSize = 9.sp)
                 Text("120.0", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(2.dp))
-                Text("BPM", color = TextSecondary, fontSize = 9.sp)
             }
+        }
+
+        // Track title
+        Text(
+            "No Track Loaded",
+            color = TextPrimary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("00:00", color = TextPrimary, fontSize = 10.sp)
+            Text("PITCH +0.0%", color = TextSecondary, fontSize = 9.sp)
+            Text("00:00", color = TextSecondary, fontSize = 10.sp)
         }
 
         Spacer(Modifier.height(4.dp))
 
-        // Track info
-        Text(
-            text = "No Track Loaded",
-            color = TextPrimary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
-        )
-        Text(
-            text = "Tap LIBRARY to load",
-            color = TextSecondary,
-            fontSize = 10.sp,
-            maxLines = 1
-        )
+        // Waveform strip
+        WaveformPlaceholder(accent = accent, progress = 0.25f, seed = seed)
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
 
-        // Waveform
-        WaveformPlaceholder(accent = accent, progress = 0f)
+        // LOOP row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text("LOOP", color = TextSecondary, fontSize = 8.sp, letterSpacing = 1.sp)
+            HardwareChip("IN", accent = HardwareOrange, filled = true) {}
+            HardwareChip("OUT", accent = HardwareOrange) {}
+            listOf("1", "2", "4", "8", "16").forEach { len ->
+                HardwareChip(len, accent = HardwareOrange) {}
+            }
+            HardwareChip("RELOOP", accent = HardwareOrange) {}
+        }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
-        // Vinyl + controls
+        // Controls row: Jog (left) + Transport/transport (right) + Pitch (far right)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            VinylView(playing = playing)
+            // Jog wheel
+            VinylView(
+                playing = playing,
+                accent = if (accent == AccentBlue) accent else accent,
+                modifier = Modifier
+            )
 
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
 
+            // Middle column: transport + hot cues
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Time displays
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("00:00", color = TextPrimary, fontSize = 11.sp)
-                    Text("PITCH +0.0%", color = TextSecondary, fontSize = 9.sp)
-                    Text("00:00", color = TextSecondary, fontSize = 11.sp)
+                // Hot cue row
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    listOf("1", "2", "3", "4").forEach { n ->
+                        HardwareChip("C$n", accent = accent) {}
+                    }
                 }
 
-                // Transport
+                // Transport buttons
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CueButton { /* Phase 3: real cue */ }
+                    HardwareRoundIcon(Icons.Filled.FastRewind, accent) {}
+                    CueButton {}
                     PlayButton(playing = playing) { playing = !playing }
-                    SyncButton { /* Phase 4: real sync */ }
+                    HardwareRoundIcon(Icons.Filled.FastForward, accent) {}
                 }
 
-                // Hot cues + loops
+                // Sync / FX / Sampler row
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(4) { i ->
-                        ChipButton(
-                            label = "C${i + 1}",
-                            accent = accent,
-                            onClick = { /* Phase 4 */ }
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf("1", "2", "4", "8").forEach { len ->
-                        ChipButton(
-                            label = "LOOP $len",
-                            accent = AccentBlue,
-                            onClick = { /* Phase 4 */ }
-                        )
-                    }
+                    SyncButton {}
+                    HardwareChip("FX", accent = accent) {}
+                    HardwareChip("SAMPLER", accent = accent) {}
                 }
             }
+
+            Spacer(Modifier.width(6.dp))
+
+            // Pitch fader
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("PITCH", color = TextSecondary, fontSize = 8.sp, letterSpacing = 1.sp)
+                VerticalFader("", initial = 0.5f, accent = accent, height = 100)
+                Text("+5%", color = TextSecondary, fontSize = 8.sp)
+            }
         }
+    }
+}
+
+@Composable
+private fun HardwareRoundIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .padding(1.dp)
+            .clip(RoundedCornerShape(50))
+            .background(MetalMid)
+            .border(1.dp, accent.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .padding(10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.width(16.dp).height(16.dp)
+        )
     }
 }
