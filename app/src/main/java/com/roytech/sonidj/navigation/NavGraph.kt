@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,11 +30,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.roytech.sonidj.audio.DjAudioManager
 import com.roytech.sonidj.ui.screens.EffectsScreen
 import com.roytech.sonidj.ui.screens.LibraryScreen
 import com.roytech.sonidj.ui.screens.PlaylistsScreen
@@ -46,6 +46,7 @@ import com.roytech.sonidj.ui.theme.AccentPrimary
 import com.roytech.sonidj.ui.theme.Background
 import com.roytech.sonidj.ui.theme.Background2
 import com.roytech.sonidj.ui.theme.TextSecondary
+import kotlinx.coroutines.CoroutineScope
 
 private data class Destination(val route: String, val label: String, val icon: ImageVector)
 
@@ -60,7 +61,10 @@ private val destinations = listOf(
 )
 
 @Composable
-fun SoniNavHost() {
+fun SoniNavHost(
+    audioManager: DjAudioManager,
+    scope: CoroutineScope
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -72,13 +76,13 @@ fun SoniNavHost() {
                 startDestination = "studio",
                 modifier = Modifier.fillMaxSize()
             ) {
-                composable("studio")    { StudioScreen() }
-                composable("library")   { LibraryScreen() }
-                composable("video")     { VideoDjScreen() }
+                composable("studio") { StudioScreen(audioManager = audioManager) }
+                composable("library") { LibraryScreen() }
+                composable("video") { VideoDjScreen() }
                 composable("playlists") { PlaylistsScreen() }
-                composable("recordings"){ RecordingsScreen() }
-                composable("effects")   { EffectsScreen() }
-                composable("settings")  { SettingsScreen() }
+                composable("recordings") { RecordingsScreen() }
+                composable("effects") { EffectsScreen() }
+                composable("settings") { SettingsScreen() }
             }
         }
 
