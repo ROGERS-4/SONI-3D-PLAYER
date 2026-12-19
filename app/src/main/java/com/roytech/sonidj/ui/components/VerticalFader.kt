@@ -64,7 +64,6 @@ fun VerticalFader(
                 val h = size.height
                 val railW = 8f
 
-                // Rail background
                 drawRoundRect(
                     color = Color(0xFF06070A),
                     topLeft = Offset(cx - railW / 2f, 8f),
@@ -72,7 +71,6 @@ fun VerticalFader(
                     cornerRadius = CornerRadius(railW / 2f)
                 )
 
-                // Ticks
                 for (i in 0..10) {
                     val y = 8f + (h - 16f) * (1f - i / 10f)
                     val tickLen = if (i % 5 == 0) 7f else 4f
@@ -90,7 +88,6 @@ fun VerticalFader(
                     )
                 }
 
-                // Active fill
                 val capH = 22f
                 val usable = h - capH - 4f
                 val capTop = 2f + usable * (1f - value)
@@ -101,7 +98,6 @@ fun VerticalFader(
                     cornerRadius = CornerRadius(railW / 2f)
                 )
 
-                // Fader cap (brushed metal)
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         listOf(MetalHighlight, MetalLight, MetalMid, MetalDark, MetalMid)
@@ -117,7 +113,6 @@ fun VerticalFader(
                     cornerRadius = CornerRadius(4f),
                     style = Stroke(width = 1.5f)
                 )
-                // Center line on cap
                 drawLine(
                     color = accent,
                     start = Offset(cx - 13f, capTop + capH / 2f),
