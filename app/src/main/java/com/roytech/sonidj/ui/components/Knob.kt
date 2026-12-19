@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -65,10 +64,8 @@ fun Knob(
                 val cy = this.size.height / 2f
                 val center = Offset(cx, cy)
 
-                // Outer dark recess
                 drawCircle(color = Color(0xFF07080B), radius = r, center = center)
 
-                // Scale ticks (270° arc)
                 val start = 135f
                 val sweep = 270f
                 for (i in 0..10) {
@@ -84,7 +81,6 @@ fun Knob(
                     )
                 }
 
-                // Brushed metal cap
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(MetalHighlight, MetalLight, MetalMid, MetalDark),
@@ -94,14 +90,12 @@ fun Knob(
                     radius = r * 0.78f,
                     center = center
                 )
-                // Rim ring
                 drawCircle(
                     color = Color(0xFF0A0B0F),
                     radius = r * 0.78f,
                     center = center,
                     style = Stroke(width = 2f)
                 )
-                // Recessed center
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(MetalDark, MetalMid),
@@ -111,7 +105,6 @@ fun Knob(
                     radius = r * 0.52f,
                     center = center
                 )
-                // White indicator notch
                 val a = (135f + 270f * value) * PI.toFloat() / 180f
                 drawLine(
                     color = Color.White,
