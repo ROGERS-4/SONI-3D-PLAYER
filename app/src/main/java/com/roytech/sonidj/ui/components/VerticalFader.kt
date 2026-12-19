@@ -1,15 +1,13 @@
 package com.roytech.sonidj.ui.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,24 +16,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.roytech.sonidj.ui.theme.AccentPrimary
 import com.roytech.sonidj.ui.theme.MetalDark
+import com.roytech.sonidj.ui.theme.MetalHighlight
 import com.roytech.sonidj.ui.theme.MetalLight
-import com.roytech.sonidj.ui.theme.Panel
+import com.roytech.sonidj.ui.theme.MetalMid
 import com.roytech.sonidj.ui.theme.TextSecondary
 
 @Composable
 fun VerticalFader(
     label: String,
     initial: Float = 0.8f,
-    accent: Color = AccentPrimary,
+    accent: Color = Color(0xFFFF7A18),
+    height: Int = 130,
     onValueChange: (Float) -> Unit = {}
 ) {
     var value by remember { mutableStateOf(initial.coerceIn(0f, 1f)) }
@@ -45,7 +48,7 @@ fun VerticalFader(
         Box(
             modifier = Modifier
                 .width(30.dp)
-                .height(150.dp)
+                .height(height.dp)
                 .onSizeChanged { trackHeight = it.height }
                 .pointerInput(Unit) {
                     detectVerticalDragGestures { change, drag ->
@@ -54,50 +57,81 @@ fun VerticalFader(
                         value = (value + delta).coerceIn(0f, 1f)
                         onValueChange(value)
                     }
-                },
-            contentAlignment = Alignment.Center
+                }
         ) {
-            // Track
-            Box(
-                modifier = Modifier
-                    .width(8.dp)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MetalDark)
-            )
-            // Filled portion
-            Box(
-                modifier = Modifier
-                    .width(8.dp)
-                    .fillMaxHeight(value)
-                    .align(Alignment.BottomCenter)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(accent.copy(alpha = 0.55f))
-            )
-            // Cap
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(22.dp)
-                    .align(Alignment.TopCenter)
-                    .padding(top = ((1f - value) * (trackHeight - 22f).coerceAtLeast(0f)).dp.coerceAtLeast(0.dp))
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(MetalLight, Panel, MetalDark)
-                        )
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val cx = size.width / 2f
+                val h = size.height
+                val railW = 8f
+
+                // Rail background
+                drawRoundRect(
+                    color = Color(0xFF06070A),
+                    topLeft = Offset(cx - railW / 2f, 8f),
+                    size = Size(railW, h - 16f),
+                    cornerRadius = CornerRadius(railW / 2f)
+                )
+
+                // Ticks
+                for (i in 0..10) {
+                    val y = 8f + (h - 16f) * (1f - i / 10f)
+                    val tickLen = if (i % 5 == 0) 7f else 4f
+                    drawLine(
+                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF454A58),
+                        start = Offset(cx - 14f, y),
+                        end = Offset(cx - 14f + tickLen, y),
+                        strokeWidth = 1.5f
                     )
-            )
-            // Indicator
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .align(Alignment.TopCenter)
-                    .padding(top = ((1f - value) * (trackHeight - 22f).coerceAtLeast(0f) + 9f).dp.coerceAtLeast(0.dp))
-                    .background(accent)
-            )
+                    drawLine(
+                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF454A58),
+                        start = Offset(cx + 14f, y),
+                        end = Offset(cx + 14f - tickLen, y),
+                        strokeWidth = 1.5f
+                    )
+                }
+
+                // Active fill
+                val capH = 22f
+                val usable = h - capH - 4f
+                val capTop = 2f + usable * (1f - value)
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.45f),
+                    topLeft = Offset(cx - railW / 2f, capTop + capH / 2f),
+                    size = Size(railW, (h - capTop - capH / 2f - 8f).coerceAtLeast(0f)),
+                    cornerRadius = CornerRadius(railW / 2f)
+                )
+
+                // Fader cap (brushed metal)
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        listOf(MetalHighlight, MetalLight, MetalMid, MetalDark, MetalMid)
+                    ),
+                    topLeft = Offset(cx - 13f, capTop),
+                    size = Size(26f, capH),
+                    cornerRadius = CornerRadius(4f)
+                )
+                drawRoundRect(
+                    color = Color(0xFF05060A),
+                    topLeft = Offset(cx - 13f, capTop),
+                    size = Size(26f, capH),
+                    cornerRadius = CornerRadius(4f),
+                    style = Stroke(width = 1.5f)
+                )
+                // Center line on cap
+                drawLine(
+                    color = accent,
+                    start = Offset(cx - 13f, capTop + capH / 2f),
+                    end = Offset(cx + 13f, capTop + capH / 2f),
+                    strokeWidth = 2.5f
+                )
+            }
         }
-        Text(label, color = TextSecondary, fontSize = 8.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 8.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }
