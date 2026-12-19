@@ -1,11 +1,13 @@
 package com.roytech.sonidj.ui.screens
 
+import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,8 +45,6 @@ import com.roytech.sonidj.ui.theme.Background
 import com.roytech.sonidj.ui.theme.Background2
 import com.roytech.sonidj.ui.theme.HardwareOrange
 import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.TextPrimary
-import com.roytech.sonidj.ui.theme.TextSecondary
 
 @Composable
 fun StudioScreen(audioManager: DjAudioManager) {
@@ -187,6 +187,7 @@ private fun LoadFileChip(
             .clip(RoundedCornerShape(4.dp))
             .background(MetalDark)
             .border(1.dp, accent, RoundedCornerShape(4.dp))
+            .clickable { onClick() }
             .padding(vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -199,7 +200,7 @@ private fun LoadFileChip(
     }
 }
 
-private fun queryName(context: android.content.Context, uri: Uri): String? {
+private fun queryName(context: Context, uri: Uri): String? {
     var name: String? = null
     context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
         val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
