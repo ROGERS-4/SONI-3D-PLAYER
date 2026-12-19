@@ -1,6 +1,4 @@
-// SONI DJ 3D — Phase 2 Realistic 3D Booth (Three.js)
-// Requires three.min.js at assets/booth/three.min.js
-
+// SONI DJ 3D — Phase 3 Complete 3D Booth (Three.js)
 (function () {
     if (typeof THREE === "undefined") {
         document.body.innerHTML =
@@ -19,10 +17,9 @@
         powerPreference: "high-performance",
         alpha: false
     });
-    let quality = "medium";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    renderer.shadowMap.enabled = (quality !== "low");
+    renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -37,7 +34,6 @@
     camera.position.set(0, 5.6, 9.2);
     camera.lookAt(0, 1.0, 0);
 
-    // Lights
     scene.add(new THREE.AmbientLight(0x30323f, 0.9));
 
     const key = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -63,7 +59,6 @@
     purpleLight.position.set(0, 2.6, 3.2);
     scene.add(purpleLight);
 
-    // Materials
     const metalDark = new THREE.MeshStandardMaterial({ color: 0x1a1d26, roughness: 0.55, metalness: 0.85 });
     const metalMid = new THREE.MeshStandardMaterial({ color: 0x2a2e3a, roughness: 0.42, metalness: 0.9 });
     const metalLight = new THREE.MeshStandardMaterial({ color: 0x3c4150, roughness: 0.35, metalness: 0.95 });
@@ -72,7 +67,6 @@
     const labelB = new THREE.MeshStandardMaterial({ color: 0xff304f, roughness: 0.6, metalness: 0.2, emissive: 0x5a0a18 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xc9d0dc, roughness: 0.18, metalness: 1.0 });
 
-    // Floor
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(40, 40),
         new THREE.MeshStandardMaterial({ color: 0x0a0b10, roughness: 0.9, metalness: 0.1 })
@@ -138,7 +132,6 @@
 
         g.add(vinylPivot);
 
-        // Tonearm
         const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 24), metalLight);
         armBase.position.set(2.05, 0.68, -1.3);
         g.add(armBase);
@@ -182,7 +175,6 @@
     const deckA = buildTurntable("A", -4.6);
     const deckB = buildTurntable("B", 4.6);
 
-    // Central mixer
     const mixer = new THREE.Group();
     const mixerBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.7, 4.2), metalDark);
     mixerBody.position.y = 0.35;
@@ -230,7 +222,6 @@
 
     scene.add(mixer);
 
-    // State
     let angleA = 0, angleB = 0;
     let playingA = false, playingB = false;
     let scratchA = 0, scratchB = 0;
@@ -257,7 +248,6 @@
     }
 
     let lastX = 0;
-
     function onDown(evt) {
         updatePointer(evt);
         const d = pickDeck();
@@ -296,14 +286,12 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Public API (called from Kotlin via evaluateJavascript)
     window.SoniBooth = {
         setPlay: function (deck, playing) {
             if (deck === "A") playingA = playing;
             if (deck === "B") playingB = playing;
         },
         setQuality: function (q) {
-            quality = q;
             renderer.shadowMap.enabled = (q !== "low");
         },
         getAngles: function () {
@@ -311,12 +299,10 @@
         }
     };
 
-    // Notify native side that we're ready
     if (window.SoniNative && typeof window.SoniNative.onBoothReady === "function") {
         window.SoniNative.onBoothReady();
     }
 
-    // Animation loop
     let prevT = performance.now();
     let frames = 0, fpsT = 0;
 
@@ -326,28 +312,22 @@
         prevT = now;
 
         const speed = 2.4;
-        if (dragA) {
-            angleA += scratchA;
-        } else if (playingA) {
-            angleA += speed * dt;
-        }
-        if (dragB) {
-            angleB += scratchB;
-        } else if (playingB) {
-            angleB += speed * dt;
-        }
+        if (dragA) angleA += scratchA;
+        else if (playingA) angleA += speed * dt;
+
+        if (dragB) angleB += scratchB;
+        else if (playingB) angleB += speed * dt;
 
         deckA.vinylPivot.rotation.y = angleA;
         deckB.vinylPivot.rotation.y = angleB;
 
-        // HUD
-        hudA.textContent = "A: " + ((angleA * 57.2958) % 360).toFixed(1) + "°";
-        hudB.textContent = "B: " + ((angleB * 57.2958) % 360).toFixed(1) + "°";
+        if (hudA) hudA.textContent = "A: " + ((angleA * 57.2958) % 360).toFixed(1) + "°";
+        if (hudB) hudB.textContent = "B: " + ((angleB * 57.2958) % 360).toFixed(1) + "°";
 
         frames++;
         fpsT += dt;
         if (fpsT >= 1) {
-            hudFps.textContent = "FPS: " + Math.round(frames / fpsT);
+            if (hudFps) hudFps.textContent = "FPS: " + Math.round(frames / fpsT);
             frames = 0;
             fpsT = 0;
         }
