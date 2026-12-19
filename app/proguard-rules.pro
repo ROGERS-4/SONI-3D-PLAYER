@@ -1,0 +1,2 @@
+-keep class com.roytech.sonidj.** { *; }
+-keepattributes JavascriptInterface
