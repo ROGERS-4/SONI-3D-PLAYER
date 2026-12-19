@@ -53,21 +53,18 @@ fun Crossfader(onValueChange: (Float) -> Unit = {}) {
             val cy = h / 2f
             val pad = 14f
 
-            // Rail recess
             drawRoundRect(
                 color = Color(0xFF06070A),
                 topLeft = Offset(pad, cy - 5f),
                 size = Size(w - pad * 2f, 10f),
                 cornerRadius = CornerRadius(5f)
             )
-            // Center tick
             drawLine(
                 color = Color(0xFF454A58),
                 start = Offset(w / 2f, cy - 14f),
                 end = Offset(w / 2f, cy + 14f),
                 strokeWidth = 1.5f
             )
-            // Color glow sides
             drawRoundRect(
                 brush = Brush.horizontalGradient(
                     listOf(AccentBlue.copy(alpha = 0.7f), Color.Transparent, Color.Transparent)
@@ -85,7 +82,6 @@ fun Crossfader(onValueChange: (Float) -> Unit = {}) {
                 cornerRadius = CornerRadius(4f)
             )
 
-            // Fader cap
             val capW = 46f
             val capH = 26f
             val capX = pad + (w - pad * 2f - capW) * value
@@ -106,7 +102,6 @@ fun Crossfader(onValueChange: (Float) -> Unit = {}) {
                 cornerRadius = CornerRadius(4f),
                 style = Stroke(width = 1.5f)
             )
-            // Center line on cap
             val lineColor = if (value < 0.5f) AccentBlue else AccentSecondary
             drawLine(
                 color = lineColor,
