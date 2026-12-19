@@ -21,10 +21,8 @@ import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,11 +32,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roytech.sonidj.audio.DeckAudioEngine
 import com.roytech.sonidj.ui.theme.AccentBlue
 import com.roytech.sonidj.ui.theme.AccentSecondary
 import com.roytech.sonidj.ui.theme.HardwareOrange
-import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.MetalLight
 import com.roytech.sonidj.ui.theme.MetalMid
 import com.roytech.sonidj.ui.theme.TextPrimary
 import com.roytech.sonidj.ui.theme.TextSecondary
@@ -47,10 +44,11 @@ import com.roytech.sonidj.ui.theme.TextSecondary
 fun DeckPanel(
     deckLabel: String,
     accent: Color,
+    engine: DeckAudioEngine,
     modifier: Modifier = Modifier,
     seed: Float = 1f
 ) {
-    var playing by remember { mutableStateOf(false) }
+    val state by engine.state.collectAsState()
 
     Column(
         modifier = modifier
@@ -61,7 +59,6 @@ fun DeckPanel(
             .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
             .padding(6.dp)
     ) {
-        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -76,32 +73,48 @@ fun DeckPanel(
             )
             Row {
                 Text("BPM ", color = TextSecondary, fontSize = 9.sp)
-                Text("120.0", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (state.bpm > 0f) "%.1f".format(state.bpm) else "---.-",
+                    color = TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
-        // Track title
         Text(
-            "No Track Loaded",
+            state.trackName,
             color = TextPrimary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
+
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("00:00", color = TextPrimary, fontSize = 10.sp)
-            Text("PITCH +0.0%", color = TextSecondary, fontSize = 9.sp)
-            Text("00:00", color = TextSecondary, fontSize = 10.sp)
+            Text(fmtTime(state.positionMs), color = TextPrimary, fontSize = 10.sp)
+            Text("PITCH %+.1f%%".format(state.pitchPercent), color = TextSecondary, fontSize = 9.sp)
+            Text(fmtTime(state.durationMs), color = TextSecondary, fontSize = 10.sp)
         }
 
         Spacer(Modifier.height(4.dp))
 
-        // Waveform
-        WaveformPlaceholder(accent = accent, progress = 0.25f, seed = seed)
+        val progress = if (state.durationMs > 0)
+            (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
+        else 0f
+
+        WaveformPlaceholder(
+            accent = accent,
+            progress = progress,
+            seed = seed,
+            onSeek = { p ->
+                if (state.durationMs > 0) {
+                    engine.seekToMs((state.durationMs * p).toLong())
+                }
+            }
+        )
 
         Spacer(Modifier.height(4.dp))
 
-        // LOOP row
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -118,12 +131,11 @@ fun DeckPanel(
 
         Spacer(Modifier.height(4.dp))
 
-        // Controls row
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            VinylView(playing = playing, accent = accent)
+            VinylView(playing = state.isPlaying, accent = accent)
 
             Spacer(Modifier.width(6.dp))
 
@@ -132,25 +144,28 @@ fun DeckPanel(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Hot cues
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     listOf("1", "2", "3", "4").forEach { n ->
-                        HardwareChip("C$n", accent = accent) {}
+                        HardwareChip("C$n", accent = accent) {
+                            engine.cue()
+                        }
                     }
                 }
 
-                // Transport
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HardwareRoundIcon(Icons.Filled.FastRewind, accent) {}
-                    CueButton {}
-                    PlayButton(playing = playing) { playing = !playing }
-                    HardwareRoundIcon(Icons.Filled.FastForward, accent) {}
+                    HardwareRoundIcon(Icons.Filled.FastRewind, accent) {
+                        engine.nudge(-10_000L)
+                    }
+                    CueButton { engine.cue() }
+                    PlayButton(playing = state.isPlaying) { engine.togglePlay() }
+                    HardwareRoundIcon(Icons.Filled.FastForward, accent) {
+                        engine.nudge(10_000L)
+                    }
                 }
 
-                // Sync / FX / Sampler
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     SyncButton {}
                     HardwareChip("FX", accent = accent) {}
@@ -160,14 +175,34 @@ fun DeckPanel(
 
             Spacer(Modifier.width(6.dp))
 
-            // Pitch fader
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("PITCH", color = TextSecondary, fontSize = 8.sp, letterSpacing = 1.sp)
-                VerticalFader("", initial = 0.5f, accent = accent, height = 100)
-                Text("+5%", color = TextSecondary, fontSize = 8.sp)
+                VerticalFader(
+                    "",
+                    initial = 0.5f,
+                    accent = accent,
+                    height = 100,
+                    onValueChange = { v ->
+                        val pct = (v - 0.5f) * 10f   // -5..+5
+                        engine.setPitchPercent(pct)
+                    }
+                )
+                Text(
+                    "%+.1f%%".format((0.5f - 0.5f) * 10f + state.pitchPercent - state.pitchPercent + state.pitchPercent),
+                    color = TextSecondary,
+                    fontSize = 8.sp
+                )
             }
         }
     }
+}
+
+private fun fmtTime(ms: Long): String {
+    if (ms <= 0) return "00:00"
+    val totalSec = ms / 1000
+    val m = totalSec / 60
+    val s = totalSec % 60
+    return "%02d:%02d".format(m, s)
 }
 
 @Composable
