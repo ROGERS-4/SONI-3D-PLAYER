@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,17 +26,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roytech.sonidj.audio.DjAudioManager
 import com.roytech.sonidj.ui.theme.AccentBlue
 import com.roytech.sonidj.ui.theme.AccentSecondary
 import com.roytech.sonidj.ui.theme.HardwareGreen
 import com.roytech.sonidj.ui.theme.HardwareOrange
-import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.MetalLight
-import com.roytech.sonidj.ui.theme.MetalMid
 import com.roytech.sonidj.ui.theme.TextSecondary
 
 @Composable
-fun MixerPanel(modifier: Modifier = Modifier) {
+fun MixerPanel(
+    audioManager: DjAudioManager,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
@@ -63,16 +63,25 @@ fun MixerPanel(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            // LEFT CHANNEL (A) — Filter, Bass, Mid, Treble, Gain + VU
+            // Channel A knobs
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Knob("FILTER", initial = 0.5f, accent = AccentBlue, size = 36)
-                Knob("BASS",   initial = 0.55f, accent = AccentBlue, size = 36)
-                Knob("MID",    initial = 0.55f, accent = AccentBlue, size = 36)
-                Knob("TREBLE", initial = 0.55f, accent = AccentBlue, size = 36)
-                Knob("GAIN",   initial = 0.6f, accent = AccentBlue, size = 36)
+                Knob("FILTER", initial = 0.5f, accent = AccentBlue, size = 36) {
+                    audioManager.deckA.setFilter(it)
+                }
+                Knob("BASS", initial = 0.55f, accent = AccentBlue, size = 36) {
+                    audioManager.deckA.setEqValues(it, 0.55f, 0.55f)
+                }
+                Knob("MID", initial = 0.55f, accent = AccentBlue, size = 36) {
+                    audioManager.deckA.setEqValues(0.55f, it, 0.55f)
+                }
+                Knob("TREBLE", initial = 0.55f, accent = AccentBlue, size = 36) {
+                    audioManager.deckA.setEqValues(0.55f, 0.55f, it)
+                }
+                Knob("GAIN", initial = 0.65f, accent = AccentBlue, size = 36) {
+                    audioManager.deckA.setGain(it)
+                }
             }
 
-            // LEFT VU METER (LED bars)
             Column(
                 modifier = Modifier.padding(top = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -81,21 +90,21 @@ fun MixerPanel(modifier: Modifier = Modifier) {
                 VuMeterBar(level = 0.55f, accent = AccentBlue)
             }
 
-            // CENTER MASTER STRIP
+            // Center master + crossfader
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Knob("MASTER", initial = 0.7f, accent = HardwareOrange, size = 46)
+                Knob("MASTER", initial = 0.9f, accent = HardwareOrange, size = 46) {
+                    audioManager.setMasterVolume(it)
+                }
                 Spacer(Modifier.height(6.dp))
-                // Crossfader A/B indicators
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("A", color = AccentBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("◄───►", color = HardwareOrange, fontSize = 10.sp)
                     Text("B", color = AccentSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(4.dp))
-                VerticalFader("CROSS", initial = 0.5f, accent = HardwareOrange, height = 78)
+                Crossfader { audioManager.setCrossfader(it) }
             }
 
-            // RIGHT VU METER
             Column(
                 modifier = Modifier.padding(top = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -103,34 +112,43 @@ fun MixerPanel(modifier: Modifier = Modifier) {
                 VuMeterBar(level = 0.55f, accent = AccentSecondary)
             }
 
-            // RIGHT CHANNEL (B)
+            // Channel B knobs
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Knob("FILTER", initial = 0.5f, accent = AccentSecondary, size = 36)
-                Knob("BASS",   initial = 0.55f, accent = AccentSecondary, size = 36)
-                Knob("MID",    initial = 0.55f, accent = AccentSecondary, size = 36)
-                Knob("TREBLE", initial = 0.55f, accent = AccentSecondary, size = 36)
-                Knob("GAIN",   initial = 0.6f, accent = AccentSecondary, size = 36)
+                Knob("FILTER", initial = 0.5f, accent = AccentSecondary, size = 36) {
+                    audioManager.deckB.setFilter(it)
+                }
+                Knob("BASS", initial = 0.55f, accent = AccentSecondary, size = 36) {
+                    audioManager.deckB.setEqValues(it, 0.55f, 0.55f)
+                }
+                Knob("MID", initial = 0.55f, accent = AccentSecondary, size = 36) {
+                    audioManager.deckB.setEqValues(0.55f, it, 0.55f)
+                }
+                Knob("TREBLE", initial = 0.55f, accent = AccentSecondary, size = 36) {
+                    audioManager.deckB.setEqValues(0.55f, 0.55f, it)
+                }
+                Knob("GAIN", initial = 0.65f, accent = AccentSecondary, size = 36) {
+                    audioManager.deckB.setGain(it)
+                }
             }
         }
 
         Spacer(Modifier.height(6.dp))
 
-        // Channel faders (bottom row) + crossfader
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                VerticalFader("VOL A", initial = 0.8f, accent = AccentBlue, height = 64)
+            VerticalFader("VOL A", initial = 0.85f, accent = AccentBlue, height = 64) {
+                audioManager.deckA.setChannelVolume(it)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("CROSSFADER", color = TextSecondary, fontSize = 8.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(2.dp))
-                Crossfader()
+                Crossfader { audioManager.setCrossfader(it) }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                VerticalFader("VOL B", initial = 0.8f, accent = AccentSecondary, height = 64)
+            VerticalFader("VOL B", initial = 0.85f, accent = AccentSecondary, height = 64) {
+                audioManager.deckB.setChannelVolume(it)
             }
         }
     }
