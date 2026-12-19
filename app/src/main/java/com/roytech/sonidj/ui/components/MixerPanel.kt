@@ -63,7 +63,6 @@ fun MixerPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            // Channel A knobs
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Knob("FILTER", initial = 0.5f, accent = AccentBlue, size = 36) {
                     audioManager.deckA.setFilter(it)
@@ -90,7 +89,6 @@ fun MixerPanel(
                 VuMeterBar(level = 0.55f, accent = AccentBlue)
             }
 
-            // Center master + crossfader
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Knob("MASTER", initial = 0.9f, accent = HardwareOrange, size = 46) {
                     audioManager.setMasterVolume(it)
@@ -112,7 +110,6 @@ fun MixerPanel(
                 VuMeterBar(level = 0.55f, accent = AccentSecondary)
             }
 
-            // Channel B knobs
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Knob("FILTER", initial = 0.5f, accent = AccentSecondary, size = 36) {
                     audioManager.deckB.setFilter(it)
