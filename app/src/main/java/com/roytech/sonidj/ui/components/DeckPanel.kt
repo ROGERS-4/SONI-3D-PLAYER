@@ -2,23 +2,22 @@ package com.roytech.sonidj.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.Loop
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roytech.sonidj.ui.theme.AccentBlue
 import com.roytech.sonidj.ui.theme.AccentSecondary
-import com.roytech.sonidj.ui.theme.HardwareGreen
 import com.roytech.sonidj.ui.theme.HardwareOrange
 import com.roytech.sonidj.ui.theme.MetalDark
 import com.roytech.sonidj.ui.theme.MetalLight
@@ -62,7 +61,7 @@ fun DeckPanel(
             .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
             .padding(6.dp)
     ) {
-        // Header: deck label + BPM + track
+        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -97,7 +96,7 @@ fun DeckPanel(
 
         Spacer(Modifier.height(4.dp))
 
-        // Waveform strip
+        // Waveform
         WaveformPlaceholder(accent = accent, progress = 0.25f, seed = seed)
 
         Spacer(Modifier.height(4.dp))
@@ -119,34 +118,28 @@ fun DeckPanel(
 
         Spacer(Modifier.height(4.dp))
 
-        // Controls row: Jog (left) + Transport/transport (right) + Pitch (far right)
+        // Controls row
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Jog wheel
-            VinylView(
-                playing = playing,
-                accent = if (accent == AccentBlue) accent else accent,
-                modifier = Modifier
-            )
+            VinylView(playing = playing, accent = accent)
 
             Spacer(Modifier.width(6.dp))
 
-            // Middle column: transport + hot cues
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Hot cue row
+                // Hot cues
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     listOf("1", "2", "3", "4").forEach { n ->
                         HardwareChip("C$n", accent = accent) {}
                     }
                 }
 
-                // Transport buttons
+                // Transport
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -157,7 +150,7 @@ fun DeckPanel(
                     HardwareRoundIcon(Icons.Filled.FastForward, accent) {}
                 }
 
-                // Sync / FX / Sampler row
+                // Sync / FX / Sampler
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     SyncButton {}
                     HardwareChip("FX", accent = accent) {}
@@ -179,16 +172,17 @@ fun DeckPanel(
 
 @Composable
 private fun HardwareRoundIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     accent: Color,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .padding(1.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(CircleShape)
             .background(MetalMid)
-            .border(1.dp, accent.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .border(1.dp, accent.copy(alpha = 0.6f), CircleShape)
+            .clickable { onClick() }
             .padding(10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -196,7 +190,7 @@ private fun HardwareRoundIcon(
             imageVector = icon,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.width(16.dp).height(16.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }
