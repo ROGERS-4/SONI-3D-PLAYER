@@ -11,8 +11,8 @@ android {
         applicationId = "com.roytech.sonidj"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0-phase1"
+        versionCode = 3
+        versionName = "1.0.0-phase3"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -48,6 +48,7 @@ dependencies {
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
@@ -56,6 +57,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.7.7")
     implementation("androidx.webkit:webkit:1.11.0")
+
+    // Phase 3: Media3 ExoPlayer for dual-deck audio
+    implementation("androidx.media3:media3-exoplayer:1.3.1")
+    implementation("androidx.media3:media3-common:1.3.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
