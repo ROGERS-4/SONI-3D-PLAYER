@@ -1,3 +1,4 @@
+
 package com.roytech.sonidj.ui.components
 
 import androidx.compose.foundation.Canvas
@@ -27,10 +28,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.MetalHighlight
-import com.roytech.sonidj.ui.theme.MetalLight
-import com.roytech.sonidj.ui.theme.MetalMid
+import com.roytech.sonidj.ui.theme.ChromeDark
+import com.roytech.sonidj.ui.theme.ChromeLight
+import com.roytech.sonidj.ui.theme.ChromeMid
+import com.roytech.sonidj.ui.theme.HardwareGreen
+import com.roytech.sonidj.ui.theme.HardwareYellow
+import com.roytech.sonidj.ui.theme.HardwareRed
 import com.roytech.sonidj.ui.theme.TextSecondary
 
 @Composable
@@ -47,7 +50,7 @@ fun VerticalFader(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .width(30.dp)
+                .width(28.dp)
                 .height(height.dp)
                 .onSizeChanged { trackHeight = it.height }
                 .pointerInput(Unit) {
@@ -62,71 +65,89 @@ fun VerticalFader(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val cx = size.width / 2f
                 val h = size.height
-                val railW = 8f
+                val railW = 6f
 
+                // Center groove track
                 drawRoundRect(
-                    color = Color(0xFF06070A),
+                    color = Color(0xFF040507),
                     topLeft = Offset(cx - railW / 2f, 8f),
                     size = Size(railW, h - 16f),
                     cornerRadius = CornerRadius(railW / 2f)
                 )
 
+                // Side tick marks
                 for (i in 0..10) {
                     val y = 8f + (h - 16f) * (1f - i / 10f)
-                    val tickLen = if (i % 5 == 0) 7f else 4f
+                    val tickLen = if (i % 5 == 0) 6f else 3f
                     drawLine(
-                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF454A58),
-                        start = Offset(cx - 14f, y),
-                        end = Offset(cx - 14f + tickLen, y),
-                        strokeWidth = 1.5f
+                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF404654),
+                        start = Offset(cx - 12f, y),
+                        end = Offset(cx - 12f + tickLen, y),
+                        strokeWidth = 1.2f
                     )
                     drawLine(
-                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF454A58),
-                        start = Offset(cx + 14f, y),
-                        end = Offset(cx + 14f - tickLen, y),
-                        strokeWidth = 1.5f
+                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF404654),
+                        start = Offset(cx + 12f, y),
+                        end = Offset(cx + 12f - tickLen, y),
+                        strokeWidth = 1.2f
                     )
                 }
 
-                val capH = 22f
+                // Glowing orange/red LED strip on the left
+                val capH = 20f
                 val usable = h - capH - 4f
                 val capTop = 2f + usable * (1f - value)
-                drawRoundRect(
-                    color = accent.copy(alpha = 0.45f),
-                    topLeft = Offset(cx - railW / 2f, capTop + capH / 2f),
-                    size = Size(railW, (h - capTop - capH / 2f - 8f).coerceAtLeast(0f)),
-                    cornerRadius = CornerRadius(railW / 2f)
-                )
+                val ledH = 10f
+                val ledTop = 4f
+                val steps = 8
+                for (i in 0 until steps) {
+                    val segY = ledTop + (h - 8f - ledTop - ledH) * (i / (steps - 1f))
+                    val lit = (1f - i / (steps - 1f)) <= value
+                    val col = when {
+                        i <= 1 -> HardwareRed
+                        i <= 3 -> HardwareYellow
+                        else -> HardwareGreen
+                    }
+                    drawRoundRect(
+                        color = if (lit) col else col.copy(alpha = 0.15f),
+                        topLeft = Offset(1f, segY),
+                        size = Size(3.5f, ledH),
+                        cornerRadius = CornerRadius(1.5f)
+                    )
+                }
 
+                // Brushed chrome fader cap
                 drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        listOf(MetalHighlight, MetalLight, MetalMid, MetalDark, MetalMid)
+                    brush = Brush.horizontalGradient(
+                        listOf(ChromeDark, ChromeLight, ChromeMid, ChromeDark)
                     ),
-                    topLeft = Offset(cx - 13f, capTop),
-                    size = Size(26f, capH),
-                    cornerRadius = CornerRadius(4f)
+                    topLeft = Offset(cx - 11f, capTop),
+                    size = Size(22f, capH),
+                    cornerRadius = CornerRadius(3f)
                 )
                 drawRoundRect(
-                    color = Color(0xFF05060A),
-                    topLeft = Offset(cx - 13f, capTop),
-                    size = Size(26f, capH),
-                    cornerRadius = CornerRadius(4f),
+                    color = Color(0xFF030406),
+                    topLeft = Offset(cx - 11f, capTop),
+                    size = Size(22f, capH),
+                    cornerRadius = CornerRadius(3f),
                     style = Stroke(width = 1.5f)
                 )
                 drawLine(
                     color = accent,
-                    start = Offset(cx - 13f, capTop + capH / 2f),
-                    end = Offset(cx + 13f, capTop + capH / 2f),
-                    strokeWidth = 2.5f
+                    start = Offset(cx - 11f, capTop + capH / 2f),
+                    end = Offset(cx + 11f, capTop + capH / 2f),
+                    strokeWidth = 2.2f
                 )
             }
         }
-        Text(
-            text = label,
-            color = TextSecondary,
-            fontSize = 8.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 2.dp)
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                text = label,
+                color = TextSecondary,
+                fontSize = 7.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 1.dp)
+            )
+        }
     }
 }
