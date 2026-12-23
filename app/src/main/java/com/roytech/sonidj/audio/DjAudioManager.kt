@@ -19,7 +19,9 @@ class DjAudioManager(
     private val _masterVolume = MutableStateFlow(0.9f)
     val masterVolume: StateFlow<Float> = _masterVolume
 
-    /** Crossfade curve: x in [0..1]; x=0 = full A, x=1 = full B */
+    private val _activeVideoDeck = MutableStateFlow("A")
+    val activeVideoDeck: StateFlow<String> = _activeVideoDeck
+
     fun setCrossfader(x: Float) {
         val v = x.coerceIn(0f, 1f)
         _crossfader.value = v
@@ -27,6 +29,7 @@ class DjAudioManager(
         val gainB = v.coerceIn(0f, 1f)
         deckA.setCrossfadeGain(gainA)
         deckB.setCrossfadeGain(gainB)
+        _activeVideoDeck.value = if (v < 0.5f) "A" else "B"
     }
 
     fun setMasterVolume(v: Float) {
@@ -38,6 +41,16 @@ class DjAudioManager(
 
     fun loadTrackA(uri: Uri, name: String) = deckA.loadTrack(uri, name)
     fun loadTrackB(uri: Uri, name: String) = deckB.loadTrack(uri, name)
+
+    fun syncDeckBtoA() {
+        val bpmA = deckA.state.value.bpm
+        deckB.applySyncTo(bpmA)
+    }
+
+    fun syncDeckAtoB() {
+        val bpmB = deckB.state.value.bpm
+        deckA.applySyncTo(bpmB)
+    }
 
     fun pauseAll() {
         deckA.pause()
