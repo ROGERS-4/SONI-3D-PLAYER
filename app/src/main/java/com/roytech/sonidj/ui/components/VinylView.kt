@@ -26,13 +26,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.roytech.sonidj.ui.theme.ChromeDark
+import com.roytech.sonidj.ui.theme.ChromeLight
+import com.roytech.sonidj.ui.theme.ChromeMid
+import com.roytech.sonidj.ui.theme.HardwareOrange
 import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
 fun VinylView(
     playing: Boolean,
-    accent: Color = Color(0xFFFF7A18),
+    accent: Color = HardwareOrange,
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "jog")
@@ -50,7 +54,7 @@ fun VinylView(
 
     Box(
         modifier = modifier
-            .size(190.dp)
+            .size(175.dp)
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, drag ->
                     change.consume()
@@ -63,104 +67,103 @@ fun VinylView(
             val r = size.minDimension / 2f
             val c = Offset(size.width / 2f, size.height / 2f)
 
-            // Outer dark housing
+            // Deep black outer recess ring
+            drawCircle(color = Color(0xFF020305), radius = r, center = c)
+            // Outer metallic grey rim
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF1A1D26), Color(0xFF0A0B0F)),
+                    colors = listOf(Color(0xFF3A4050), Color(0xFF0A0C10)),
                     center = c,
                     radius = r
                 ),
-                radius = r,
+                radius = r * 0.98f,
                 center = c
             )
 
-            // Rotating platter
             rotate(angle, c) {
-                // Orange accent ring (visual play state)
+                // Thick glowing outer ring (orange when active, dim when paused)
                 drawCircle(
-                    color = accent.copy(alpha = if (playing) 0.95f else 0.55f),
-                    radius = r * 0.95f,
+                    color = accent.copy(alpha = if (playing) 1f else 0.55f),
+                    radius = r * 0.90f,
                     center = c,
-                    style = Stroke(width = r * 0.06f)
+                    style = Stroke(width = r * 0.09f)
+                )
+                // Inner black ring
+                drawCircle(
+                    color = Color(0xFF050608),
+                    radius = r * 0.84f,
+                    center = c,
+                    style = Stroke(width = 3f)
                 )
 
-                // Brushed metal disc (many radial hairlines)
+                // Brushed chrome spinning disc (DiscDj metallic sheen)
                 drawCircle(
                     brush = Brush.sweepGradient(
                         colors = listOf(
-                            Color(0xFF9AA1B2), Color(0xFF5E6577),
-                            Color(0xFFB7BDCB), Color(0xFF50576A),
-                            Color(0xFF9AA1B2)
+                            ChromeLight, ChromeMid, ChromeDark,
+                            ChromeLight, ChromeMid, ChromeDark, ChromeLight
                         ),
                         center = c
                     ),
-                    radius = r * 0.86f,
+                    radius = r * 0.81f,
                     center = c
                 )
-                // Fine grooves
-                var rr = r * 0.82f
-                while (rr > r * 0.42f) {
+                // Radial brushed-metal hairlines
+                for (i in 0 until 48) {
+                    val a = i * (Math.PI.toFloat() * 2f / 48f)
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.06f),
+                        start = Offset(c.x + cos(a) * r * 0.35f, c.y + sin(a) * r * 0.35f),
+                        end = Offset(c.x + cos(a) * r * 0.80f, c.y + sin(a) * r * 0.80f),
+                        strokeWidth = 1.2f
+                    )
+                }
+                // Fine groove rings
+                var rr = r * 0.78f
+                while (rr > r * 0.36f) {
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.04f),
+                        color = Color.Black.copy(alpha = 0.10f),
                         radius = rr,
                         center = c,
                         style = Stroke(width = 1f)
                     )
-                    rr -= r * 0.03f
+                    rr -= r * 0.04f
                 }
-                // Inner ring shadow
-                drawCircle(
-                    color = Color(0xFF101218),
-                    radius = r * 0.86f,
-                    center = c,
-                    style = Stroke(width = 2.5f)
-                )
-                // Center label disc
+                // Center bright silver label
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFFE8ECF4), Color(0xFF8C93A6)),
-                        center = c,
+                        colors = listOf(Color(0xFFF0F3FA), Color(0xFF8E96AA)),
+                        center = Offset(c.x - r * 0.1f, c.y - r * 0.1f),
                         radius = r * 0.34f
                     ),
                     radius = r * 0.34f,
                     center = c
                 )
-                // Center label accent ring
                 drawCircle(
-                    color = Color(0xFF20242E),
+                    color = Color(0xFF101218),
                     radius = r * 0.34f,
                     center = c,
                     style = Stroke(width = 2f)
                 )
-                // Logo mark (simple S)
+                // Center logo bar
                 drawLine(
-                    color = Color(0xFF20242E),
-                    start = Offset(c.x, c.y - r * 0.22f),
-                    end = Offset(c.x, c.y + r * 0.22f),
-                    strokeWidth = 3f,
+                    color = Color(0xFF101218),
+                    start = Offset(c.x, c.y - r * 0.18f),
+                    end = Offset(c.x, c.y + r * 0.18f),
+                    strokeWidth = 3.5f,
                     cap = StrokeCap.Round
                 )
-                // Rotation visible notch
+                // Rotation indicator dot near outer rim
                 drawCircle(
                     color = accent,
-                    radius = r * 0.045f,
+                    radius = r * 0.035f,
                     center = Offset(c.x + r * 0.62f, c.y)
                 )
-                // Outer ticks around platter
-                for (i in 0 until 36) {
-                    val a = i * 10f * Math.PI.toFloat() / 180f
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.12f),
-                        start = Offset(c.x + cos(a) * r * 0.88f, c.y + sin(a) * r * 0.88f),
-                        end = Offset(c.x + cos(a) * r * 0.91f, c.y + sin(a) * r * 0.91f),
-                        strokeWidth = 1.4f
-                    )
-                }
             }
 
-            // Fixed rim
+            // Outer thin black border
             drawCircle(
-                color = Color(0xFF05060A),
+                color = Color(0xFF040507),
                 radius = r,
                 center = c,
                 style = Stroke(width = 3f)
