@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +76,12 @@ fun DiscDjRoundButton(
     icon: ImageVector?,
     onClick: () -> Unit
 ) {
+    val innerBrush = Brush.radialGradient(
+        colors = if (glow)
+            listOf(ringColor.copy(alpha = 0.75f), ringColor.copy(alpha = 0.25f), MetalDark)
+        else listOf(ChromeLight, ChromeMid, ChromeDark)
+    )
+
     Box(
         modifier = Modifier
             .size(size.dp)
@@ -85,13 +90,7 @@ fun DiscDjRoundButton(
             .border(3.dp, ringColor.copy(alpha = if (glow) 1f else 0.85f), CircleShape)
             .padding(3.dp)
             .clip(CircleShape)
-            .background(
-                Brush.radialGradient(
-                    colors = if (glow)
-                        listOf(ringColor.copy(alpha = 0.75f), ringColor.copy(alpha = 0.25f), MetalDark)
-                    else listOf(ChromeLight, ChromeMid, ChromeDark)
-                )
-            )
+            .background(brush = innerBrush)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -120,14 +119,17 @@ fun HardwareChip(
     filled: Boolean = false,
     onClick: () -> Unit = {}
 ) {
+    val chipBrush = if (filled) null else Brush.verticalGradient(
+        listOf(Color(0xFF2B303E), Color(0xFF0E1017))
+    )
+
     Box(
         modifier = Modifier
             .padding(1.dp)
             .clip(RoundedCornerShape(3.dp))
-            .background(
-                if (filled) accent else Brush.verticalGradient(
-                    listOf(Color(0xFF2B303E), Color(0xFF0E1017))
-                )
+            .then(
+                if (filled) Modifier.background(accent)
+                else Modifier.background(brush = chipBrush!!)
             )
             .border(1.dp, accent.copy(alpha = 0.85f), RoundedCornerShape(3.dp))
             .clickable { onClick() }
