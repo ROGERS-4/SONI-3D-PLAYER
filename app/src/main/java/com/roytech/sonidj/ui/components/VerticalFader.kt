@@ -1,4 +1,3 @@
-
 package com.roytech.sonidj.ui.components
 
 import androidx.compose.foundation.Canvas
