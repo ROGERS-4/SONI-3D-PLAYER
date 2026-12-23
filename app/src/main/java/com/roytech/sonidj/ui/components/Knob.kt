@@ -24,10 +24,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.roytech.sonidj.ui.theme.ChromeDark
+import com.roytech.sonidj.ui.theme.ChromeLight
+import com.roytech.sonidj.ui.theme.ChromeMid
 import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.MetalHighlight
-import com.roytech.sonidj.ui.theme.MetalLight
-import com.roytech.sonidj.ui.theme.MetalMid
 import com.roytech.sonidj.ui.theme.TextSecondary
 import kotlin.math.PI
 import kotlin.math.cos
@@ -53,7 +53,7 @@ fun Knob(
                 .pointerInput(Unit) {
                     detectDragGestures { change, drag ->
                         change.consume()
-                        value = (value - drag.y / 220f).coerceIn(0f, 1f)
+                        value = (value - drag.y / 200f).coerceIn(0f, 1f)
                         onValueChange(value)
                     }
                 }
@@ -64,52 +64,78 @@ fun Knob(
                 val cy = this.size.height / 2f
                 val center = Offset(cx, cy)
 
-                drawCircle(color = Color(0xFF07080B), radius = r, center = center)
+                // Deep recessed socket
+                drawCircle(color = Color(0xFF030406), radius = r, center = center)
 
+                // Glowing outer bezel ring (DiscDj orange/red halo)
+                drawCircle(
+                    color = accent.copy(alpha = 0.30f),
+                    radius = r * 0.97f,
+                    center = center,
+                    style = Stroke(width = r * 0.10f)
+                )
+                drawCircle(
+                    color = accent,
+                    radius = r * 0.95f,
+                    center = center,
+                    style = Stroke(width = r * 0.06f)
+                )
+
+                // Fine tick dots around perimeter (270° sweep)
                 val start = 135f
                 val sweep = 270f
-                for (i in 0..10) {
-                    val a = (start + sweep * (i / 10f)) * PI.toFloat() / 180f
-                    val inner = r * 0.86f
-                    val outer = r * 0.96f
-                    drawLine(
-                        color = if (i <= (value * 10).toInt()) accent else Color(0xFF454A58),
-                        start = Offset(cx + cos(a) * inner, cy + sin(a) * inner),
-                        end = Offset(cx + cos(a) * outer, cy + sin(a) * outer),
-                        strokeWidth = 2.2f,
-                        cap = StrokeCap.Round
+                for (i in 0..12) {
+                    val a = (start + sweep * (i / 12f)) * PI.toFloat() / 180f
+                    val rr = r * 0.83f
+                    drawCircle(
+                        color = if (i <= (value * 12).toInt()) Color.White else Color(0xFF505668),
+                        radius = 1.4f,
+                        center = Offset(cx + cos(a) * rr, cy + sin(a) * rr)
                     )
                 }
 
+                // Brushed chrome skirt
                 drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(MetalHighlight, MetalLight, MetalMid, MetalDark),
-                        center = Offset(cx - r * 0.28f, cy - r * 0.28f),
-                        radius = r * 1.5f
+                    brush = Brush.sweepGradient(
+                        colors = listOf(
+                            ChromeLight, ChromeMid, ChromeDark,
+                            ChromeLight, ChromeMid, ChromeDark, ChromeLight
+                        ),
+                        center = center
                     ),
-                    radius = r * 0.78f,
+                    radius = r * 0.74f,
                     center = center
                 )
                 drawCircle(
-                    color = Color(0xFF0A0B0F),
-                    radius = r * 0.78f,
+                    color = Color(0xFF050608),
+                    radius = r * 0.74f,
                     center = center,
                     style = Stroke(width = 2f)
                 )
+
+                // Inner dark cap
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(MetalDark, MetalMid),
-                        center = center,
-                        radius = r * 0.55f
+                        colors = listOf(Color(0xFF2B3040), Color(0xFF0B0D13)),
+                        center = Offset(cx - r * 0.2f, cy - r * 0.2f),
+                        radius = r * 0.9f
                     ),
                     radius = r * 0.52f,
                     center = center
                 )
+                drawCircle(
+                    color = accent.copy(alpha = 0.5f),
+                    radius = r * 0.52f,
+                    center = center,
+                    style = Stroke(width = 1.2f)
+                )
+
+                // White indicator notch
                 val a = (135f + 270f * value) * PI.toFloat() / 180f
                 drawLine(
                     color = Color.White,
-                    start = Offset(cx + cos(a) * r * 0.2f, cy + sin(a) * r * 0.2f),
-                    end = Offset(cx + cos(a) * r * 0.72f, cy + sin(a) * r * 0.72f),
+                    start = Offset(cx + cos(a) * r * 0.18f, cy + sin(a) * r * 0.18f),
+                    end = Offset(cx + cos(a) * r * 0.70f, cy + sin(a) * r * 0.70f),
                     strokeWidth = 3f,
                     cap = StrokeCap.Round
                 )
@@ -118,9 +144,9 @@ fun Knob(
         Text(
             text = label,
             color = TextSecondary,
-            fontSize = 8.sp,
+            fontSize = 7.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+            letterSpacing = 0.4.sp
         )
     }
 }
