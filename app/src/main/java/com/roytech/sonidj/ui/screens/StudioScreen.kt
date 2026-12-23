@@ -35,16 +35,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.roytech.sonidj.audio.DjAudioManager
-import com.roytech.sonidj.booth.BoothWebView
 import com.roytech.sonidj.ui.components.DeckPanel
 import com.roytech.sonidj.ui.components.MixerPanel
 import com.roytech.sonidj.ui.components.WaveformPlaceholder
 import com.roytech.sonidj.ui.theme.AccentBlue
 import com.roytech.sonidj.ui.theme.AccentSecondary
 import com.roytech.sonidj.ui.theme.Background
-import com.roytech.sonidj.ui.theme.Background2
 import com.roytech.sonidj.ui.theme.HardwareOrange
-import com.roytech.sonidj.ui.theme.MetalDark
+import com.roytech.sonidj.ui.theme.PianoGlossMid
+import com.roytech.sonidj.ui.theme.PianoGlossTop
 
 @Composable
 fun StudioScreen(audioManager: DjAudioManager) {
@@ -78,59 +77,59 @@ fun StudioScreen(audioManager: DjAudioManager) {
             .background(Background)
             .padding(4.dp)
     ) {
-        // Top dual-waveform header
+        // Top full-width DiscDj-style orange overview waveform bar with ● REC
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(38.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF0C0D12))
-                .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(4.dp)),
+                .height(34.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(Color(0xFF06070A))
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(3.dp)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             WaveformPlaceholder(
                 modifier = Modifier.weight(1f),
-                accent = AccentBlue,
-                progress = 0.15f,
-                seed = 1.7f
+                accent = HardwareOrange,
+                progress = 0.45f,
+                seed = 2.1f
             )
             Box(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(Color.Black.copy(alpha = 0.7f))
-                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                    .background(Color.Black)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
-                Text("● REC", color = HardwareOrange, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text("● REC", color = HardwareOrange, fontSize = 8.sp, fontWeight = FontWeight.Black)
             }
             WaveformPlaceholder(
                 modifier = Modifier.weight(1f),
-                accent = AccentSecondary,
-                progress = 0.35f,
-                seed = 3.1f
+                accent = HardwareOrange,
+                progress = 0.18f,
+                seed = 4.3f
             )
         }
 
         Spacer(Modifier.height(4.dp))
 
-        // Load buttons row (SAF file pickers)
+        // Load audio/video picker row
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LoadFileChip(
-                label = if (loadedA) "LOAD A (Loaded)" else "LOAD TRACK A",
+                label = if (loadedA) "LOAD A (Audio/Video)" else "LOAD TRACK A",
                 accent = AccentBlue,
                 modifier = Modifier.weight(1f)
             ) {
-                pickerA.launch(arrayOf("audio/*"))
+                pickerA.launch(arrayOf("audio/*", "video/*"))
             }
             LoadFileChip(
-                label = if (loadedB) "LOAD B (Loaded)" else "LOAD TRACK B",
+                label = if (loadedB) "LOAD B (Audio/Video)" else "LOAD TRACK B",
                 accent = AccentSecondary,
                 modifier = Modifier.weight(1f)
             ) {
-                pickerB.launch(arrayOf("audio/*"))
+                pickerB.launch(arrayOf("audio/*", "video/*"))
             }
         }
 
@@ -145,7 +144,8 @@ fun StudioScreen(audioManager: DjAudioManager) {
                 accent = AccentBlue,
                 engine = audioManager.deckA,
                 modifier = Modifier.weight(1f),
-                seed = 1.3f
+                seed = 1.3f,
+                onSyncClick = { audioManager.syncDeckAtoB() }
             )
             MixerPanel(
                 audioManager = audioManager,
@@ -156,21 +156,9 @@ fun StudioScreen(audioManager: DjAudioManager) {
                 accent = AccentSecondary,
                 engine = audioManager.deckB,
                 modifier = Modifier.weight(1f),
-                seed = 2.4f
+                seed = 2.4f,
+                onSyncClick = { audioManager.syncDeckBtoA() }
             )
-        }
-
-        Spacer(Modifier.height(4.dp))
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(110.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(Brush.verticalGradient(listOf(Background2, Background)))
-                .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(4.dp))
-        ) {
-            BoothWebView(modifier = Modifier.fillMaxSize())
         }
     }
 }
@@ -185,17 +173,17 @@ private fun LoadFileChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(MetalDark)
+            .background(Brush.verticalGradient(listOf(PianoGlossTop, PianoGlossMid)))
             .border(1.dp, accent, RoundedCornerShape(4.dp))
             .clickable { onClick() }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
             color = accent,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Black
         )
     }
 }
