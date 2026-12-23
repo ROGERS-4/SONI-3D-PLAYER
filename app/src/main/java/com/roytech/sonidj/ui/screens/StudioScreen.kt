@@ -77,7 +77,6 @@ fun StudioScreen(audioManager: DjAudioManager) {
             .background(Background)
             .padding(4.dp)
     ) {
-        // Top full-width DiscDj-style orange overview waveform bar with ● REC
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -112,7 +111,6 @@ fun StudioScreen(audioManager: DjAudioManager) {
 
         Spacer(Modifier.height(4.dp))
 
-        // Load audio/video picker row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
