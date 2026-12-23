@@ -23,10 +23,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.roytech.sonidj.ui.theme.AccentBlue
 import com.roytech.sonidj.ui.theme.AccentSecondary
-import com.roytech.sonidj.ui.theme.MetalDark
-import com.roytech.sonidj.ui.theme.MetalHighlight
-import com.roytech.sonidj.ui.theme.MetalLight
-import com.roytech.sonidj.ui.theme.MetalMid
+import com.roytech.sonidj.ui.theme.ChromeDark
+import com.roytech.sonidj.ui.theme.ChromeLight
+import com.roytech.sonidj.ui.theme.ChromeMid
+import com.roytech.sonidj.ui.theme.HardwareOrange
 
 @Composable
 fun Crossfader(onValueChange: (Float) -> Unit = {}) {
@@ -36,7 +36,7 @@ fun Crossfader(onValueChange: (Float) -> Unit = {}) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(36.dp)
+            .height(32.dp)
             .onSizeChanged { width = it.width }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, drag ->
@@ -51,62 +51,67 @@ fun Crossfader(onValueChange: (Float) -> Unit = {}) {
             val w = size.width
             val h = size.height
             val cy = h / 2f
-            val pad = 14f
+            val pad = 10f
 
+            // Deep black slot
             drawRoundRect(
-                color = Color(0xFF06070A),
-                topLeft = Offset(pad, cy - 5f),
-                size = Size(w - pad * 2f, 10f),
-                cornerRadius = CornerRadius(5f)
+                color = Color(0xFF030406),
+                topLeft = Offset(pad, cy - 4f),
+                size = Size(w - pad * 2f, 8f),
+                cornerRadius = CornerRadius(4f)
             )
+            // Blue/red sides glow
+            drawRoundRect(
+                brush = Brush.horizontalGradient(
+                    listOf(AccentBlue.copy(alpha = 0.75f), Color.Transparent, Color.Transparent)
+                ),
+                topLeft = Offset(pad, cy - 3f),
+                size = Size((w - pad * 2f) / 2f, 6f),
+                cornerRadius = CornerRadius(3f)
+            )
+            drawRoundRect(
+                brush = Brush.horizontalGradient(
+                    listOf(Color.Transparent, Color.Transparent, AccentSecondary.copy(alpha = 0.75f))
+                ),
+                topLeft = Offset(w / 2f, cy - 3f),
+                size = Size((w - pad * 2f) / 2f, 6f),
+                cornerRadius = CornerRadius(3f)
+            )
+
+            // Center tick
             drawLine(
-                color = Color(0xFF454A58),
-                start = Offset(w / 2f, cy - 14f),
-                end = Offset(w / 2f, cy + 14f),
+                color = HardwareOrange,
+                start = Offset(w / 2f, cy - 11f),
+                end = Offset(w / 2f, cy + 11f),
                 strokeWidth = 1.5f
             )
-            drawRoundRect(
-                brush = Brush.horizontalGradient(
-                    listOf(AccentBlue.copy(alpha = 0.7f), Color.Transparent, Color.Transparent)
-                ),
-                topLeft = Offset(pad, cy - 4f),
-                size = Size((w - pad * 2f) / 2f, 8f),
-                cornerRadius = CornerRadius(4f)
-            )
-            drawRoundRect(
-                brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, Color.Transparent, AccentSecondary.copy(alpha = 0.7f))
-                ),
-                topLeft = Offset(w / 2f, cy - 4f),
-                size = Size((w - pad * 2f) / 2f, 8f),
-                cornerRadius = CornerRadius(4f)
-            )
 
-            val capW = 46f
-            val capH = 26f
+            // Brushed metal cap
+            val capW = 44f
+            val capH = 24f
             val capX = pad + (w - pad * 2f - capW) * value
             val capY = cy - capH / 2f
 
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(MetalHighlight, MetalLight, MetalMid, MetalDark)
+                    listOf(ChromeLight, ChromeMid, ChromeDark)
                 ),
                 topLeft = Offset(capX, capY),
                 size = Size(capW, capH),
-                cornerRadius = CornerRadius(4f)
+                cornerRadius = CornerRadius(3f)
             )
             drawRoundRect(
-                color = Color(0xFF05060A),
+                color = Color(0xFF030406),
                 topLeft = Offset(capX, capY),
                 size = Size(capW, capH),
-                cornerRadius = CornerRadius(4f),
+                cornerRadius = CornerRadius(3f),
                 style = Stroke(width = 1.5f)
             )
-            val lineColor = if (value < 0.5f) AccentBlue else AccentSecondary
+            // Orange center line on cap
             drawLine(
-                color = lineColor,
-                start = Offset(capX + capW / 2f, capY + 4f),
-                end = Offset(capX + capW / 2f, capY + capH - 4f),
+                color = HardwareOrange,
+                start = Offset(capX + capW / 2f, capY + 3f),
+                end = Offset(capX + capW / 2f, capY + capH - 3f),
                 strokeWidth = 2.5f
             )
         }
